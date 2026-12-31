@@ -54,13 +54,21 @@ async function saveArticles(articles) {
       grid.querySelectorAll('.article-image').forEach((image) => image.addEventListener('pointerdown', (event) => {
         if (!document.body.classList.contains('admin-mode') || !image.style.backgroundImage) return;
         event.preventDefault(); event.stopPropagation(); image.setPointerCapture(event.pointerId);
-        const articleId = image.closest('.article-card').dataset.articleId; const startX = event.clientX; const startY = event.clientY; const current = getArticles().find((item) => item.id === articleId); const startPosition = (current.imagePosition || '50% 50%').split(' ').map((value) => parseFloat(value)); const move = (moveEvent) => { const x = Math.max(0, Math.min(100, startPosition[0] + ((moveEvent.clientX - startX) / image.clientWidth) * 100)); const y = Math.max(0, Math.min(100, startPosition[1] + ((moveEvent.clientY - startY) / image.clientHeight) * 100)); image.style.backgroundPosition = `${x}% ${y}%`; }; const finish = () => { const position = image.style.backgroundPosition.split(' '); const updated = getArticles(); const article = updated.find((item) => item.id === articleId); if (article) { article.imagePosition = position.join(' '); saveArticles(updated); } image.removeEventListener('pointermove', move); image.removeEventListener('pointerup', finish); }; image.addEventListener('pointermove', move); image.addEventListener('pointerup', finish);
+        const articleId = image.closest('.article-card').dataset.articleId; const startX = event.clientX; const startY = event.clientY;
+        (async () => {
+          const current = (await getArticles()).find((item) => item.id === articleId);
+          if (!current) return;
+          const startPosition = (current.imagePosition || '50% 50%').split(' ').map((value) => parseFloat(value));
+          const move = (moveEvent) => { const x = Math.max(0, Math.min(100, startPosition[0] + ((moveEvent.clientX - startX) / image.clientWidth) * 100)); const y = Math.max(0, Math.min(100, startPosition[1] + ((moveEvent.clientY - startY) / image.clientHeight) * 100)); image.style.backgroundPosition = `${x}% ${y}%`; };
+          const finish = async () => { const position = image.style.backgroundPosition.split(' '); const updated = await getArticles(); const article = updated.find((item) => item.id === articleId); if (article) { article.imagePosition = position.join(' '); await saveArticles(updated); } image.removeEventListener('pointermove', move); image.removeEventListener('pointerup', finish); };
+          image.addEventListener('pointermove', move); image.addEventListener('pointerup', finish);
+        })();
       }));
-      grid.querySelectorAll('.article-image-input').forEach((input) => input.addEventListener('change', (event) => { const file = event.target.files[0]; if (!file) return; const temporaryUrl = URL.createObjectURL(file); const source = new Image(); source.onload = () => { const scale = Math.min(1, 1600 / Math.max(source.naturalWidth, source.naturalHeight)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(source.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(source.naturalHeight * scale)); canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height); const updated = getArticles(); const article = updated.find((item) => item.id === input.dataset.articleId); if (!article) return; article.image = canvas.toDataURL('image/jpeg', .84); article.imagePosition = '50% 50%'; saveArticles(updated); renderArticles(); URL.revokeObjectURL(temporaryUrl); }; source.src = temporaryUrl; }));
-      grid.querySelectorAll('.article-image-delete').forEach((button) => button.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); if (!document.body.classList.contains('admin-mode')) return; const updated = getArticles(); const article = updated.find((item) => item.id === button.dataset.articleId); if (!article) return; article.image = ''; article.imagePosition = '50% 50%'; saveArticles(updated); renderArticles(); }));
+      grid.querySelectorAll('.article-image-input').forEach((input) => input.addEventListener('change', (event) => { const file = event.target.files[0]; if (!file) return; const temporaryUrl = URL.createObjectURL(file); const source = new Image(); source.onload = async () => { const scale = Math.min(1, 1600 / Math.max(source.naturalWidth, source.naturalHeight)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(source.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(source.naturalHeight * scale)); canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height); const updated = await getArticles(); const article = updated.find((item) => item.id === input.dataset.articleId); if (!article) return; article.image = canvas.toDataURL('image/jpeg', .84); article.imagePosition = '50% 50%'; await saveArticles(updated); await renderArticles(); URL.revokeObjectURL(temporaryUrl); }; source.src = temporaryUrl; }));
+      grid.querySelectorAll('.article-image-delete').forEach((button) => button.addEventListener('click', async (event) => { event.preventDefault(); event.stopPropagation(); if (!document.body.classList.contains('admin-mode')) return; const updated = await getArticles(); const article = updated.find((item) => item.id === button.dataset.articleId); if (!article) return; article.image = ''; article.imagePosition = '50% 50%'; await saveArticles(updated); await renderArticles(); }));
       cropFrame.onpointerdown = (event) => { if (cropLocked) return; event.preventDefault(); cropFrame.setPointerCapture(event.pointerId); const startX = event.clientX; const startY = event.clientY; const initialX = cropSquareLeft; const initialY = cropSquareTop; const side = cropStage.clientWidth; const move = (moveEvent) => { cropSquareLeft = Math.max(0, Math.min(side - cropSquare, initialX + moveEvent.clientX - startX)); cropSquareTop = Math.max(0, Math.min(side - cropSquare, initialY + moveEvent.clientY - startY)); cropFrame.style.left = `${cropSquareLeft}px`; cropFrame.style.top = `${cropSquareTop}px`; }; const finish = () => { cropFrame.removeEventListener('pointermove', move); cropFrame.removeEventListener('pointerup', finish); }; cropFrame.addEventListener('pointermove', move); cropFrame.addEventListener('pointerup', finish); };
       cropFrame.ondblclick = () => { cropLocked = true; cropFrame.classList.add('locked'); confirmCrop.disabled = false; };
-      confirmCrop.onclick = () => { if (!cropLocked) return; const sourceX = Math.max(0, (cropSquareLeft - cropImageLeft) / cropScale); const sourceY = Math.max(0, (cropSquareTop - cropImageTop) / cropScale); const sourceSide = cropSquare / cropScale; const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 900; canvas.getContext('2d').drawImage(cropSource, sourceX, sourceY, sourceSide, sourceSide, 0, 0, 900, 900); const updated = getArticles(); const article = updated.find((item) => item.id === cropArticleId); if (article) { article.image = canvas.toDataURL('image/jpeg', .9); saveArticles(updated); renderArticles(); } cropDialog.close(); };
+      confirmCrop.onclick = async () => { if (!cropLocked) return; const sourceX = Math.max(0, (cropSquareLeft - cropImageLeft) / cropScale); const sourceY = Math.max(0, (cropSquareTop - cropImageTop) / cropScale); const sourceSide = cropSquare / cropScale; const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 900; canvas.getContext('2d').drawImage(cropSource, sourceX, sourceY, sourceSide, sourceSide, 0, 0, 900, 900); const updated = await getArticles(); const article = updated.find((item) => item.id === cropArticleId); if (article) { article.image = canvas.toDataURL('image/jpeg', .9); await saveArticles(updated); await renderArticles(); } cropDialog.close(); };
       document.getElementById('cancel-crop').onclick = () => cropDialog.close();
       empty.hidden = articles.length > 0;
     }
@@ -74,10 +82,10 @@ async function saveArticles(articles) {
       const label = document.getElementById('article-label').value.trim();
       const description = document.getElementById('article-description').value.trim();
       const file = document.getElementById('article-image').files[0];
-      const finish = (image) => {
+      const finish = async (image) => {
         const id = `${Date.now()}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
-        await saveArticles([...getArticles(), { id, title, label: label || 'RESEARCH NOTE', description, image: image || '' }]);
-        renderArticles(); document.getElementById('article-form').reset(); dialog.close();
+        await saveArticles([...(await getArticles()), { id, title, label: label || 'RESEARCH NOTE', description, image: image || '' }]);
+        await renderArticles(); document.getElementById('article-form').reset(); dialog.close();
       };
       if (file) { const reader = new FileReader(); reader.onload = () => finish(reader.result); reader.readAsDataURL(file); } else finish('');
     });
@@ -90,8 +98,9 @@ async function saveArticles(articles) {
 
   const detail = document.getElementById('article-detail');
   if (detail) {
+    (async () => {
     const id = new URLSearchParams(window.location.search).get('id');
-    const article = await getArticles().find((item) => item.id === id);
+    const article = (await getArticles()).find((item) => item.id === id);
     if (!article) { detail.innerHTML = '<div class="missing"><p class="eyebrow">404 / NOTE NOT FOUND</p><h1>This page is still unwritten.</h1><a class="button" href="index.html">Return to archive</a></div>'; return; }
     const detailContent = `<section class="detail-hero"><p class="eyebrow">${escapeHtml(article.label || 'RESEARCH NOTE')}</p><h1>${escapeHtml(article.title)}</h1><p class="detail-meta">PERSONAL ARCHIVE · ${new Date().getFullYear()}</p></section>${article.image ? `<img class="detail-image" src="${article.image}" alt="">` : ''}<hr class="detail-rule"><div class="detail-content">${escapeHtml(article.description)}</div>`;
     const previewMode = new URLSearchParams(window.location.search).get('preview') === '1';
@@ -142,7 +151,7 @@ async function saveArticles(articles) {
           const summaryEditor = canvas.querySelector('.detail-content');
           [titleEditor, summaryEditor].forEach((element) => {
             element.contentEditable = 'true';
-            element.addEventListener('input', () => {
+            element.addEventListener('input', async () => {
               const updated = await getArticles();
               const current = updated.find((item) => item.id === article.id);
               if (!current) return;
@@ -215,6 +224,7 @@ async function saveArticles(articles) {
       document.getElementById('delete-page-image').addEventListener('click', () => { if (!selectedImage) return; const page = pages[activePage]; const imageIndex = page.elements.indexOf(selectedImage); if (imageIndex > -1) page.elements.splice(imageIndex, 1); savePages(); renderPage(); });
       renderPage();
     }
+    })();
   }
 
   const intro = document.getElementById('intro-screen');
@@ -265,7 +275,7 @@ async function saveArticles(articles) {
         [title, summary].forEach((element) => {
           element.contentEditable = 'true';
           element.addEventListener('click', (event) => event.preventDefault());
-          element.addEventListener('input', () => {
+          element.addEventListener('input', async () => {
             const articles = await getArticles();
             const article = articles.find((item) => item.id === articleId);
             if (!article) return;
@@ -321,3 +331,4 @@ async function saveArticles(articles) {
     }
   }
 })();
+```[cite: 19]
