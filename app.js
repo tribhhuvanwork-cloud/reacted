@@ -1,3 +1,8 @@
+const SUPABASE_URL = 'https://tukbxeudhbiowhynrrit.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_zAjZmjPWSEd3DYDJDIyGxw_APLRC4sB';
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 (function () {
   const storageKey = 'obsidian-notes-articles';
   const starterArticles = [
