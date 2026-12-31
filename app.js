@@ -1,9 +1,30 @@
 (function () {
   const storageKey = 'obsidian-notes-articles';
   const starterArticles = [
-    { id: 'attention-economy', title: 'The cost of a distracted mind', label: 'PSYCHOLOGY / 2026', description: 'A field note on attention, friction, and why the design of our surroundings quietly shapes the quality of our thinking.', image: '' },
-    { id: 'deep-sea', title: 'A map of the deep sea', label: 'OCEANOGRAPHY / 2025', description: 'How new imaging tools are changing what we know about the ecosystems that exist beneath the reach of sunlight.', image: '' },
-    { id: 'long-view', title: 'Learning to think in decades', label: 'CULTURE / 2026', description: 'Notes on patience, compounding, and the unusual clarity that arrives when we stop optimizing for the immediate moment.', image: '' }
+    {
+      id: 'attention-economy',
+      title: 'Mapping Particle collisions',
+      label: 'PSYCHOLOGY / 2026',
+      description: 'A brief skimming of the first part of the article from Caltech , "Caltech simulation maps on particle collisions on a quantum computer "',
+      image: '',
+      imagePosition: '50% 50%'
+    },
+    {
+      id: 'deep-sea',
+      title: 'A map of the deep sea',
+      label: 'OCEANOGRAPHY / 2025',
+      description: 'How new imaging tools are changing what we know about the ecosystems that exist beneath the reach of sunlight.',
+      image: '',
+      imagePosition: '50% 50%'
+    },
+    {
+      id: 'long-view',
+      title: 'Learning to think in decades',
+      label: 'CULTURE / 2026',
+      description: 'Notes on patience, compounding, and the unusual clarity that arrives when we stop optimizing for the immediate moment.',
+      image: '',
+      imagePosition: '50% 50%'
+    }
   ];
 
   function getArticles() {
