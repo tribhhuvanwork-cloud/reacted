@@ -1,3 +1,7 @@
+const SUPABASE_URL = 'https://tukbxeudhbiowhynrrit.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_zAjZmjPWSEd3DYDJDIyGxw_APLRC4sB';
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 (function () {
   const storageKey = 'obsidian-notes-articles';
   const starterArticles = [
@@ -6,17 +10,34 @@
     { id: 'long-view', title: 'Learning to think in decades', label: 'CULTURE / 2026', description: 'Notes on patience, compounding, and the unusual clarity that arrives when we stop optimizing for the immediate moment.', image: '' }
   ];
 
-  function getArticles() {
-    try { return JSON.parse(localStorage.getItem(storageKey)) || starterArticles; } catch (error) { return starterArticles; }
+async function getArticles() {
+  const { data, error } = await supabaseClient
+    .from('articles')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (error || !data || data.length === 0) {
+    return starterArticles;
   }
-  function saveArticles(articles) { localStorage.setItem(storageKey, JSON.stringify(articles)); }
+  return data;
+}
+
+async function saveArticles(articles) {
+  const { error } = await supabaseClient
+    .from('articles')
+    .upsert(articles);
+
+  if (error) {
+    console.error('Error saving to Supabase:', error);
+  }
+}
   function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[char])); }
 
   const grid = document.getElementById('article-grid');
   if (grid) {
     const empty = document.getElementById('empty-state');
-    function renderArticles() {
-      const articles = getArticles();
+    async function renderArticles() {
+      const articles = await getArticles();
       grid.innerHTML = articles.map((article, index) => `<article class="article-card" data-article-id="${escapeHtml(article.id)}"><a class="article-open-area" href="article.html?id=${encodeURIComponent(article.id)}"><span class="article-open-button">OPEN ARTICLE ↗</span><div class="article-image ${article.image ? '' : 'placeholder-image'}" ${article.image ? `style="background-image:url('${article.image}');background-position:${article.imagePosition || '50% 50%'}"` : ''}></div><div class="article-copy"><p class="card-label">${escapeHtml(article.label || 'RESEARCH NOTE')}</p><h3 class="article-inline-title">${escapeHtml(article.title)}</h3><p class="article-inline-summary">${escapeHtml(article.description)}</p><span class="read-link">OPEN FULL NOTE ↗</span></div><span class="card-number">01 / 0${index + 1}</span><span class="article-edit-hint">HOVER TO EDIT TITLE + SUMMARY</span></a><label class="article-image-edit" for="image-edit-${escapeHtml(article.id)}">CHANGE IMAGE<input class="article-image-input" id="image-edit-${escapeHtml(article.id)}" type="file" accept="image/*" data-article-id="${escapeHtml(article.id)}"></label><button class="article-image-delete" type="button" data-article-id="${escapeHtml(article.id)}">DELETE IMAGE</button></article>`).join('');
       const cropDialog = document.getElementById('crop-dialog');
       const cropStage = document.getElementById('crop-stage');
@@ -55,7 +76,7 @@
       const file = document.getElementById('article-image').files[0];
       const finish = (image) => {
         const id = `${Date.now()}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
-        saveArticles([...getArticles(), { id, title, label: label || 'RESEARCH NOTE', description, image: image || '' }]);
+        await saveArticles([...getArticles(), { id, title, label: label || 'RESEARCH NOTE', description, image: image || '' }]);
         renderArticles(); document.getElementById('article-form').reset(); dialog.close();
       };
       if (file) { const reader = new FileReader(); reader.onload = () => finish(reader.result); reader.readAsDataURL(file); } else finish('');
@@ -70,7 +91,7 @@
   const detail = document.getElementById('article-detail');
   if (detail) {
     const id = new URLSearchParams(window.location.search).get('id');
-    const article = getArticles().find((item) => item.id === id);
+    const article = await getArticles().find((item) => item.id === id);
     if (!article) { detail.innerHTML = '<div class="missing"><p class="eyebrow">404 / NOTE NOT FOUND</p><h1>This page is still unwritten.</h1><a class="button" href="index.html">Return to archive</a></div>'; return; }
     const detailContent = `<section class="detail-hero"><p class="eyebrow">${escapeHtml(article.label || 'RESEARCH NOTE')}</p><h1>${escapeHtml(article.title)}</h1><p class="detail-meta">PERSONAL ARCHIVE · ${new Date().getFullYear()}</p></section>${article.image ? `<img class="detail-image" src="${article.image}" alt="">` : ''}<hr class="detail-rule"><div class="detail-content">${escapeHtml(article.description)}</div>`;
     const previewMode = new URLSearchParams(window.location.search).get('preview') === '1';
@@ -122,12 +143,12 @@
           [titleEditor, summaryEditor].forEach((element) => {
             element.contentEditable = 'true';
             element.addEventListener('input', () => {
-              const updated = getArticles();
+              const updated = await getArticles();
               const current = updated.find((item) => item.id === article.id);
               if (!current) return;
               if (element === titleEditor) current.title = element.textContent.trim();
               if (element === summaryEditor) current.description = element.textContent.trim();
-              saveArticles(updated);
+              await saveArticles(updated);
             });
           });
         }
@@ -245,12 +266,12 @@
           element.contentEditable = 'true';
           element.addEventListener('click', (event) => event.preventDefault());
           element.addEventListener('input', () => {
-            const articles = getArticles();
+            const articles = await getArticles();
             const article = articles.find((item) => item.id === articleId);
             if (!article) return;
             if (element === title) article.title = element.textContent.trim();
             if (element === summary) article.description = element.textContent.trim();
-            saveArticles(articles);
+            await saveArticles(articles);
           });
         });
       });
