@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>Reacted | Research hub</title>
+  <link rel="stylesheet" href="script.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <section class="intro-screen" id="intro-screen" aria-label="Reacted introduction">
+    <div class="intro-word">REACTED<span>.</span></div>
+    <div class="sky-line"></div>
+    <div class="plane" aria-hidden="true"><img src="plane.svg" alt=""></div>
+    <p>IDEAS IN MOTION</p>
+  </section>
+  <section class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-wrap">
+      <div class="auth-heading"><span class="brand-mark">R<span>.</span></span><p class="eyebrow">WELCOME TO REACTED</p><h1>Ideas in motion.<br><em>Make them matter.</em></h1><p>Sign in to your personal research space, or create a new account to begin collecting what you learn.</p></div>
+      <div class="auth-card">
+        <div class="auth-tabs"><button class="auth-tab active" data-auth="login" type="button">Log in</button><button class="auth-tab" data-auth="signup" type="button">Sign up</button><button class="auth-tab" data-auth="admin" type="button">Admin panel</button></div>
+        <form class="auth-form active" id="login-form">
+          <p class="form-kicker">RETURNING MEMBER</p><h2>Welcome back.</h2>
+          <label>Email<input id="login-email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password<input id="login-password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
+          <button class="button button-light auth-submit" type="submit">Enter Reacted <span>↗</span></button><p class="auth-message" id="login-message"></p>
+        </form>
+        <form class="auth-form" id="signup-form" hidden>
+          <p class="form-kicker">NEW MEMBER</p><h2>Create your account.</h2>
+          <label>Email<input id="signup-email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password<input id="signup-password" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters"></label>
+          <label>Confirm password<input id="signup-confirm" type="password" required minlength="6" autocomplete="new-password" placeholder="Repeat your password"></label>
+          <button class="button button-light auth-submit" type="submit">Create account <span>↗</span></button><p class="auth-message" id="signup-message"></p>
+        </form>
+        <form class="auth-form" id="admin-form" hidden>
+          <p class="form-kicker">PRIVATE ACCESS</p><h2>Admin panel.</h2>
+          <label>Admin email<input id="admin-email" type="email" required placeholder="Admin email"></label>
+          <label>Admin password<input id="admin-password" type="password" required placeholder="Admin password"></label>
+          <button class="button button-light auth-submit" type="submit">Open admin panel <span>↗</span></button><p class="auth-message" id="admin-message"></p>
+        </form>
+        <section class="admin-view" id="admin-view" hidden><p class="form-kicker">ADMINISTRATOR</p><h2>Control room.</h2><p>Welcome, Bhuvan. You have full access to this browser's Reacted archive.</p><div class="admin-stats"><div><strong id="admin-article-count">0</strong><span>saved articles</span></div><div><strong id="admin-user-count">0</strong><span>local accounts</span></div></div><button class="button button-light" id="admin-logout" type="button">Log out of admin</button></section>
+      </div>
+    </div>
+  </section>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Reacted home">
+      <span class="brand-mark">R<span>.</span></span>
+      <span><strong>REACTED</strong><small>NOTES / 01</small></span>
+    </a>
+    <div class="header-status"><span class="status-dot"></span> Personal knowledge base</div>
+  </header>
+
+  <div class="admin-toolbar" id="admin-toolbar" hidden><span><i></i> ADMIN EDIT MODE</span><small>Changes save live in this browser</small><button class="button" id="admin-exit" type="button">Exit edit mode</button></div>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">A QUIET PLACE FOR LOUD IDEAS</p>
+        <h1 data-edit-key="hero-title">Think deeper.<br><em>Keep a record.</em></h1>
+      </div>
+      <p class="hero-copy">A personal archive for the questions worth asking, the science worth understanding, and the skills worth practicing.</p>
+    </section>
+
+    <nav class="tabs" aria-label="Knowledge sections" role="tablist">
+      <button class="tab active" type="button" role="tab" aria-selected="true" aria-controls="research-panel" data-tab="research-panel"><span>01</span>Research on articles</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="physics-panel" data-tab="physics-panel"><span>02</span>Explained using physics</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="skills-panel" data-tab="skills-panel"><span>03</span>Learning skills</button>
+    </nav>
+
+    <section class="tab-panel active" id="research-panel" role="tabpanel">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE READING ROOM</p><h2 data-edit-key="research-heading">Research, Understood.</h2></div>
+        <button class="button button-light" id="open-form" type="button">+ Add article</button>
+      </div>
+      <div class="article-grid" id="article-grid"></div>
+      <div class="empty-state" id="empty-state" hidden><span>◌</span><h3>Your archive is waiting.</h3><p>Add an article, image, and your own detailed notes to begin.</p></div>
+    </section>
+
+    <section class="tab-panel" id="physics-panel" role="tabpanel" hidden>
+      <div class="section-heading"><div><p class="eyebrow">THE LENS</p><h2 data-edit-key="physics-heading">Everyday phenomena.</h2></div></div>
+      <div class="feature-grid">
+        <article class="info-card wide"><span class="card-number">02 / 01</span><p class="card-label">MECHANICS</p><h3 data-edit-key="physics-card-1-title">Why does a spinning top stay upright?</h3><p data-edit-key="physics-card-1-text">Angular momentum resists changes to an object's axis of rotation. As gravity pulls at the top, its spin redirects that force into a gentle precession instead of a fall.</p><div class="card-rule"></div><small data-edit-key="physics-card-1-note">Explore the balance between torque and momentum.</small></article>
+        <article class="info-card accent"><span class="card-number">02 / 02</span><p class="card-label">WAVES</p><h3 data-edit-key="physics-card-2-title">Light is both wave and particle.</h3><p data-edit-key="physics-card-2-text">The double-slit experiment shows photons creating an interference pattern, even when sent one at a time. Measurement changes what we can observe.</p></article>
+        <article class="info-card"><span class="card-number">02 / 03</span><p class="card-label">THERMODYNAMICS</p><h3 data-edit-key="physics-card-3-title">Heat always finds a way out.</h3><p data-edit-key="physics-card-3-text">Energy naturally spreads from hotter regions to colder ones. This one-way tendency is the arrow of time we experience every day.</p></article>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="skills-panel" role="tabpanel" hidden>
+      <div class="section-heading" id="skills-heading-row"><div><p class="eyebrow">THE WORKSHOP</p><h2 data-edit-key="skills-heading">Skills in progress.</h2></div><div class="skills-heading-actions"><span class="progress-note" id="skills-progress">3 practices / active</span><button class="button skill-add-button" id="add-skill-folder" type="button" hidden aria-label="Add skill folder">+</button></div></div>
+      <div class="skill-folders" id="skill-folders"></div>
+    </section>
+  </main>
+
+  <div class="skill-folder-page" id="skill-folder-page" hidden>
+    <div class="skill-background-shapes" id="skill-background-shapes" aria-hidden="true"></div>
+    <button class="button skill-back-button" id="skill-folder-back" type="button">← Back</button>
+    <aside class="skill-folder-admin-rail" id="skill-folder-admin-rail" hidden><button class="skill-add-tab" id="skill-add-tab" type="button"><span class="skill-add-tab-plus">+</span><span>Add tab</span></button><button class="skill-add-tab" id="skill-add-text" type="button"><span class="skill-add-tab-plus">+</span><span>Add text</span></button><label class="skill-add-tab" for="skill-add-image"><span class="skill-add-tab-plus">+</span><span>Add image</span><input id="skill-add-image" type="file" accept="image/*" hidden></label><div class="skill-background-control"><label>Background<select id="skill-background-select"><option value="#0d0e0f">Obsidian</option><option value="#17202a">Deep slate</option><option value="#101827">Midnight blue</option><option value="#15231d">Forest shadow</option><option value="#17302b">Pine green</option><option value="#2b342b">Moss green</option><option value="#394840">Dusty sage</option><option value="#4a4035">Warm sand</option><option value="#4b2c2a">Terracotta</option><option value="#2d2232">Deep plum</option><option value="#382438">Mulberry</option><option value="#202a43">Navy dusk</option><option value="#251b2c">Aubergine</option><option value="#33251e">Cocoa</option><option value="#25272a">Soft charcoal</option></select></label></div><div class="skill-text-controls" id="skill-text-controls" hidden><label>Text color<input id="skill-text-color" type="color" value="#ecece8"></label><label>Text font<select id="skill-text-font"><option value="Baloo 2">Hooha</option><option value="Bowlby One SC">Swoosh</option><option value="Quicksand">Catalina</option><option value="Audiowide">Eclipse</option><option value="Michroma">REEDER</option><option value="Lobster">Lazzaro</option><option value="Great Vibes">Lazzaro Copy 2</option><option value="Pacifico">Lazzaro Copy 3</option><option value="Satisfy">Lazzaro Copy 4</option></select></label><label>Text size <input id="skill-text-size" type="range" min="1" max="100" value="24"><output id="skill-text-size-value">24 px</output></label></div><div class="skill-image-controls" id="skill-image-controls" hidden><label>Image width <input id="skill-image-width" type="range" min="20" max="2000" value="280"><output id="skill-image-width-value">280 px</output></label><label>Image height <input id="skill-image-height" type="range" min="20" max="2000" value="200"><output id="skill-image-height-value">200 px</output></label></div></aside>
+    <div class="skill-folder-tabs" id="skill-folder-tabs" hidden aria-label="Skill folder tabs"></div>
+    <div class="skill-shape-controls" id="skill-shape-controls" hidden><label>Background shapes<select id="skill-shape-select"><option value="none">None</option><option value="circle">Circles</option><option value="square">Squares</option><option value="triangle">Triangles</option><option value="diamond">Diamonds</option><option value="hexagon">Hexagons</option></select></label><label>Shape animation<select id="skill-animation-select"><option value="none">None</option><option value="float">Float</option><option value="drift">Drift</option><option value="pulse">Pulse</option><option value="spin">Spin</option><option value="breathe">Breathe</option></select></label></div>
+    <div class="skill-zoom-controls" aria-label="Canvas zoom controls"><button id="skill-zoom-out" type="button" aria-label="Zoom out">−</button><span id="skill-zoom-value">100%</span><button id="skill-zoom-in" type="button" aria-label="Zoom in">+</button></div>
+    <div class="skill-blank-page"><div class="skill-pan-viewport" id="skill-pan-viewport"><div class="skill-tab-canvas" id="skill-tab-canvas"></div></div></div>
+  </div>
+
+  <div class="skill-folder-menu" id="skill-folder-menu" hidden>
+    <p class="eyebrow">FOLDER SETTINGS</p>
+    <label>Folder color<input id="skill-folder-menu-color" type="color"></label>
+    <label>Folder name<input id="skill-folder-menu-name" type="text" maxlength="70"></label>
+    <div class="skill-folder-menu-actions"><button class="button" id="skill-folder-menu-cancel" type="button">Cancel</button><button class="button button-light" id="skill-folder-menu-save" type="button">Save</button></div>
+  </div>
+
+  <div class="skill-tab-menu" id="skill-tab-menu" hidden>
+    <p class="eyebrow">TAB SETTINGS</p>
+    <label>Tab color<input id="skill-tab-menu-color" type="color"></label>
+    <div class="skill-folder-menu-actions"><button class="button" id="skill-tab-menu-cancel" type="button">Cancel</button><button class="button button-light" id="skill-tab-menu-save" type="button">Save</button></div><button class="button skill-delete-tab" id="skill-tab-menu-delete" type="button">Delete tab</button>
+  </div>
+
+  <dialog class="skill-tab-dialog" id="skill-tab-dialog">
+    <form method="dialog" class="dialog-card" id="skill-tab-form">
+      <button class="close-button" value="cancel" aria-label="Close form">×</button>
+      <p class="eyebrow">NEW TAB</p><h2>Add a tab</h2><p class="dialog-intro">Choose the color for this folder tab.</p>
+      <label>Tab color<input id="skill-tab-color" type="color" value="#c6d0da"></label>
+      <button class="button button-light submit-button" value="default" type="submit">Add tab <span>↗</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="article-dialog" id="article-dialog">
+    <form method="dialog" class="dialog-card" id="article-form">
+      <button class="close-button" value="cancel" aria-label="Close form">×</button>
+      <p class="eyebrow">NEW ENTRY</p><h2>Add to the archive</h2><p class="dialog-intro">Give your next idea a home. It will be saved in this browser.</p>
+      <label>Article title<input id="article-title" required maxlength="90" placeholder="e.g. The hidden life of trees"></label>
+      <label>Short label<input id="article-label" maxlength="30" placeholder="BIOLOGY / 2026"></label>
+      <label>Article image<input id="article-image" type="file" accept="image/*"><span class="file-help">Optional · JPG, PNG, or WEBP</span></label>
+      <label>Detailed description<textarea id="article-description" required rows="6" maxlength="900" placeholder="What is this article about? What did you learn? What questions did it leave you with?"></textarea></label>
+      <button class="button button-light submit-button" value="default" type="submit">Save article <span>↗</span></button>
+    </form>
+  </dialog>
+  <dialog class="skill-dialog" id="skill-dialog">
+    <form method="dialog" class="dialog-card" id="skill-form">
+      <button class="close-button" value="cancel" aria-label="Close form">×</button>
+      <p class="eyebrow">NEW FOLDER</p><h2>Add a skill folder</h2><p class="dialog-intro">Give a practice a color, a title, and a short description.</p>
+      <label>Folder color<input id="skill-color" type="color" value="#9ba79c"></label>
+      <label>Folder title<input id="skill-title" required maxlength="70" placeholder="e.g. Learn to explain clearly"></label>
+      <label>Folder description<textarea id="skill-description" required rows="4" maxlength="180" placeholder="A short description shown below the folder."></textarea></label>
+      <button class="button button-light submit-button" value="default" type="submit">Create folder <span>↗</span></button>
+    </form>
+  </dialog>
+  <dialog class="crop-dialog" id="crop-dialog">
+    <div class="crop-layout">
+      <div class="crop-stage" id="crop-stage"><div id="crop-image" class="crop-image" aria-hidden="true"></div><div class="crop-frame" id="crop-frame" aria-label="Draggable crop square"></div></div>
+      <aside class="crop-controls"><p class="eyebrow">IMAGE COVER</p><h2>Frame your image.</h2><p>Move the image inside the square to choose the part that will appear on the article cover.</p><button class="button crop-confirm" id="confirm-crop" type="button">Yes, use this crop ↗</button><button class="button crop-cancel" id="cancel-crop" type="button">Cancel</button></aside>
+    </div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
